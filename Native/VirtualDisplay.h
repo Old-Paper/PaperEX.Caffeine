@@ -10,4 +10,6 @@ struct Result {
 Result Query();
 Result Enable();
 Result Disable();
+bool RecoverIfLost();
+bool ProbeGuard();
 }

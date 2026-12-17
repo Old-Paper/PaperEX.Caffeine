@@ -15,7 +15,7 @@ pwsh -NoProfile -File Setup\Prepare-Payload.ps1
 if errorlevel 1 goto fail
 rc /nologo /fo build\Setup.res Setup\Setup.rc
 if errorlevel 1 goto fail
-cl /nologo /std:c++17 /utf-8 /W4 /WX /O2 /MT /EHsc /DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE /Fo:build\Setup.obj Setup\Setup.cpp /link /nologo /SUBSYSTEM:WINDOWS /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /OUT:build\PaperEX.Caffeine-2.0-Setup-x64.exe build\Setup.res User32.lib Shell32.lib Ole32.lib Advapi32.lib Uuid.lib
+cl /nologo /std:c++17 /utf-8 /W4 /WX /O2 /MT /EHsc /DWIN32_LEAN_AND_MEAN /DNOMINMAX /DUNICODE /D_UNICODE /Fo:build\Setup.obj Setup\Setup.cpp /link /nologo /SUBSYSTEM:WINDOWS /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /OUT:build\PaperEX.Caffeine-2.0-Setup-x64.exe build\Setup.res User32.lib Shell32.lib Ole32.lib Advapi32.lib Uuid.lib Version.lib
 if errorlevel 1 goto fail
 popd
 exit /b 0

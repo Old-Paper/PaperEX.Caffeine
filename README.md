@@ -1,33 +1,39 @@
-# PaperEX的咖啡因 (PaperEX.Caffeine)
+# PaperEX.Caffeine 2.0
 
-极简 Windows 防休眠托盘工具：.NET 8 + WinForms，无主窗口、无任务栏图标，仅驻留系统托盘。
+Windows x64 托盘工具。管理防休眠请求，并可在装有受支持签名驱动的电脑上开启虚拟屏。不会修改 Windows 电源计划，不会禁用物理屏，也不会注册开机自启。
 
-## 下载
+## 使用
 
-免安装单文件版本（win-x64 自包含，普通用户权限即可运行）：
+右键托盘图标可选择三种电源模式：
 
-<https://github.com/Old-Paper/PaperEX.Caffeine/releases>
+- 正常（启动默认）：遵循当前 Windows 电源设置。
+- 不休眠，屏幕常亮：阻止系统空闲休眠及自动熄屏。
+- 不休眠，允许熄屏：阻止系统空闲休眠，显示器仍按 Windows 设置熄屏。
 
-## 功能
+默认热键 Ctrl+Alt+F10 在「正常」和「常亮」间切换。若被其他程序占用，菜单仍可用；不会尝试占用 PanelSwitch 的 Ctrl+Alt+F11。关机、合盖、电源键、手动睡眠等不是本工具拦截的空闲休眠。
 
-- 启动即自动进入「不休眠 + 屏幕常亮」模式；
-- 托盘右键菜单可切换「不休眠 + 允许屏幕关闭」；
-- 单实例运行；退出时恢复 Windows 正常电源行为。
+「创建虚拟屏」仅开启受支持的虚拟显示器，保留物理显示器；不会切换到仅虚拟屏的模式。「移除此程序创建的虚拟屏」不会关闭物理显示器，也不会移除原先已经开启的虚拟屏。未发现受支持的驱动时，虚拟屏功能不可用，三档电源模式仍可用。
 
-实现原理：P/Invoke 调用 `kernel32.dll` 的 `SetThreadExecutionState`。
-不模拟键鼠、不修改电源计划与注册表、不需要管理员权限、不联网、无遥测。
+若明确希望每次手动启动本程序时自动开启虚拟屏，可用 `PaperEX.Caffeine.exe --virtual-on-start`。这只是启动参数，不会增加 Windows 开机启动项。正常启动不会开启虚拟屏。关闭程序时清除自身的电源请求，并尝试移除本程序拥有的虚拟屏；如无法安全移除，会保留托盘进程以便再试。
 
-## 构建与发布
+## 本地构建与检查
 
-```bash
-dotnet restore
-dotnet build -c Release
-dotnet publish -c Release -o dist
-```
+需要 Windows 上的 Visual Studio Build Tools（Desktop development with C++、Windows SDK）。运行 `Build.cmd`，产物为 `build\PaperEX.Caffeine.exe`，无需安装 .NET SDK。仓库根目录的 C# 源码及项目文件是 1.x 参考，2.0 的构建入口是 `Build.cmd`，源码在 `Native\`。
 
-产物：`dist/PaperEX.Caffeine.exe`（win-x64、自包含、单文件，可直接发给别人运行）。
-exe 可安全重命名（例如 `PaperEX的咖啡因.exe`）。
+- `--self-test`：检查电源请求标志和热键，不启动托盘，也不更改电源或显示状态。
+- `--check`：只读检查虚拟屏后端；退出码 0 表示可用，4 表示未就绪或未找到。检查不会开启虚拟屏，也不等同于已实测创建和移除。
 
-## 替换图标
+## 虚拟屏后端与限制
 
-替换 `Resources/app.ico` 后重新构建发布即可（托盘图标与 exe 文件图标共用该文件）。
+- 使用 [VirtualDrivers MttVDD 26.12.2](https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/tag/26.12.2) 的 x64 签名驱动作为单独前置条件。便携版不含驱动，也不会自行安装或卸载驱动。独立安装器可选择预置驱动，见下节。测试机上已核对该官方 driver-only ZIP 的发布页 SHA-256，目录签名在 Windows 中显示有效；这不代表已经装机运行。
+- 2.0 只请求创建匹配该 INF 的本进程软件设备，用 Windows SwDeviceCreate 持有句柄；关闭句柄会发起拔除。没有可用前置条件、已有其他 MttVDD 实例、Windows 不允许创建，或未验证到一块新虚拟屏和仍在线的物理输出时，不报告成功。不借用 UU/GameViewer 或 PanelSwitch，不改显示配置库，也不自动关闭任何物理输出。
+- 首次使用前置条件需要管理员批准。没有实测过在此台机器上预置驱动后的权限、无 HDMI 目标时的实际创建/移除、远程捕获或休眠恢复。先在有现场操作能力时验收，不在远程无人看守时做首次测试。
+- 「切换」是开关虚拟屏；这一版不复制 PanelSwitch 的「只留欺骗器、关掉内置屏」行为。
+
+## 可选驱动安装器
+
+运行 BuildSetup.cmd 生成 build\PaperEX.Caffeine-2.0-Setup-x64.exe。安装器内含官方 MttVDD 26.12.2 x64 驱动及上游 MIT 版权声明，构建时核对发布页的 SHA-256 和受信目录签名。安装器本身尚未做代码签名。
+
+打开安装器后可选择「是」同时预置驱动、「否」只装托盘程序，或「取消」完全不安装。安装器只会把新程序放入当前用户专用目录；不会覆盖既有同名安装、自动启动、注册自启、强制安装到现有显示设备或立即切屏。「是」会为驱动单独请求管理员授权，通过 Windows PnPUtil /add-driver 预置驱动包，不带 /install 或 /reboot。之后首次手动创建虚拟屏才会尝试绑定驱动。驱动安装失败时仍可使用不依赖驱动的常亮功能，安装器会报告 Windows 返回码。
+
+安装器 --verify-only 仅检查内置文件，不创建目录、不调用 UAC、不安装。安装和实机出屏未在原 PanelSwitch 运行中的电脑上试跑。

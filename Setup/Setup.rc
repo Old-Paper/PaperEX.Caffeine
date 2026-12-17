@@ -1,0 +1,7 @@
+#include <windows.h>
+1 ICON "Resources\\app.ico"
+101 RCDATA "build\\PaperEX.Caffeine.exe"
+102 RCDATA "build\\SetupPayload\\MttVDD.inf"
+103 RCDATA "build\\SetupPayload\\MttVDD.cat"
+104 RCDATA "build\\SetupPayload\\MttVDD.dll"
+105 RCDATA "build\\SetupPayload\\MttVDD-LICENSE.txt"
